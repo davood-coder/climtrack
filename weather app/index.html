@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clime Track</title>
+    <link href="https://fonts.googleapis.com/css?family=Pacifico&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 1;
+            }
+
+            90% {
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 1s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3), 0 0 20px rgba(255, 255, 255, 0.5);
+            }
+
+            to {
+                text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3), 0 0 30px rgba(255, 255, 255, 0.8);
+            }
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.2rem;
+        }
+
+        .search-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 40px;
+            animation: slideUp 1s ease-out 0.3s both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .search-box {
+            position: relative;
+            width: 400px;
+            max-width: 90vw;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 15px 50px 15px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            color: white;
+            placeholder-color: rgba(255, 255, 255, 0.7);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .search-input:focus {
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+            transform: scale(1.02);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(45deg, #ff6b6b, #ffd93d);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.6);
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .weather-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            animation: cardSlideIn 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .weather-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .weather-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .weather-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .weather-card:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .weather-card:nth-child(5) {
+            animation-delay: 0.5s;
+        }
+
+        .weather-card:nth-child(6) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes cardSlideIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .weather-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .weather-card:hover::before {
+            left: 100%;
+        }
+
+        .weather-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .weather-card.delhi {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+        }
+
+        .weather-card.mumbai {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .weather-card.bangalore {
+            background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%);
+        }
+
+        .weather-card.chennai {
+            background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
+        }
+
+        .weather-card.kolkata {
+            background: linear-gradient(135deg, #fdbb2d 0%, #22c1c3 100%);
+        }
+
+        .weather-card.hyderabad {
+            background: linear-gradient(135deg, #e0c3fc 0%, #9bb5ff 100%);
+        }
+
+        .city-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .weather-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .temperature {
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .weather-icon {
+            font-size: 3rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            20%,
+            50%,
+            80%,
+            100% {
+                transform: translateY(0);
+            }
+
+            40% {
+                transform: translateY(-10px);
+            }
+
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+
+        .view-more-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 25px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .view-more-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .view-more-btn:hover::before {
+            left: 100%;
+        }
+
+        .view-more-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin: 50px 0;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .cards-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .weather-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="animated-bg"></div>
+    <div class="floating-particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🌦️ Clime Track</h1>
+            <p>Real-time weather updates across World</p>
+        </div>
+
+        <div class="search-container">
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search any city across world..." id="searchInput">
+                <button class="search-btn" onclick="searchWeather()">🔍</button>
+            </div>
+        </div>
+
+        <div class="cards-container" id="weatherCards">
+            <div class="weather-card delhi">
+                <h2 class="city-name">Delhi</h2>
+                <div class="weather-info">
+                    <span class="temperature">28°C</span>
+                    <span class="weather-icon">☀️</span>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">Humidity: 65%</div>
+                    <div class="detail-item">Wind: 12 km/h</div>
+                    <div class="detail-item">Feels like: 32°C</div>
+                    <div class="detail-item">Visibility: 10 km</div>
+                </div>
+                <button class="view-more-btn" onclick="viewMore('Delhi')">View More Details</button>
+            </div>
+
+            <div class="weather-card mumbai">
+                <h2 class="city-name">Mumbai</h2>
+                <div class="weather-info">
+                    <span class="temperature">31°C</span>
+                    <span class="weather-icon">🌤️</span>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">Humidity: 78%</div>
+                    <div class="detail-item">Wind: 18 km/h</div>
+                    <div class="detail-item">Feels like: 35°C</div>
+                    <div class="detail-item">Visibility: 8 km</div>
+                </div>
+                <button class="view-more-btn" onclick="viewMore('Mumbai')">View More Details</button>
+            </div>
+
+            <div class="weather-card newyork">
+                <h2 class="city-name">New York</h2>
+                <div class="weather-info">
+                    <span class="temperature">22°C</span>
+                    <span class="weather-icon">🌤️</span>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">Humidity: 60%</div>
+                    <div class="detail-item">Wind: 15 km/h</div>
+                    <div class="detail-item">Feels like: 21°C</div>
+                    <div class="detail-item">Visibility: 10 km</div>
+                </div>
+                <button class="view-more-btn" onclick="viewMore('New York')">View More Details</button>
+            </div>
+
+            <div class="weather-card london">
+                <h2 class="city-name">London</h2>
+                <div class="weather-info">
+                    <span class="temperature">18°C</span>
+                    <span class="weather-icon">🌦️</span>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">Humidity: 75%</div>
+                    <div class="detail-item">Wind: 12 km/h</div>
+                    <div class="detail-item">Feels like: 17°C</div>
+                    <div class="detail-item">Visibility: 8 km</div>
+                </div>
+                <button class="view-more-btn" onclick="viewMore('London')">View More Details</button>
+            </div>
+
+            <div class="weather-card dubai">
+                <h2 class="city-name">Dubai</h2>
+                <div class="weather-info">
+                    <span class="temperature">39°C</span>
+                    <span class="weather-icon">☀️</span>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">Humidity: 30%</div>
+                    <div class="detail-item">Wind: 20 km/h</div>
+                    <div class="detail-item">Feels like: 41°C</div>
+                    <div class="detail-item">Visibility: 10 km</div>
+                </div>
+                <button class="view-more-btn" onclick="viewMore('Dubai')">View More Details</button>
+            </div>
+
+            <div class="weather-card sydney">
+                <h2 class="city-name">Sydney</h2>
+                <div class="weather-info">
+                    <span class="temperature">25°C</span>
+                    <span class="weather-icon">☀️</span>
+                </div>
+                <div class="weather-details">
+                    <div class="detail-item">Humidity: 55%</div>
+                    <div class="detail-item">Wind: 20 km/h</div>
+                    <div class="detail-item">Feels like: 26°C</div>
+                    <div class="detail-item">Visibility: 12 km</div>
+                </div>
+                <button class="view-more-btn" onclick="viewMore('Sydney')">View More Details</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Search weather for a city
+        async function searchWeather() {
+            const city = document.getElementById('searchInput').value.trim();
+            if (!city) {
+                alert('Please enter a city name');
+                return;
+            }
+
+            const container = document.getElementById('weatherCards');
+            container.innerHTML = `
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Fetching weather data for ${city}...</p>
+        </div>
+    `;
+
+            const apiKey = '6a785c3499bd4bc2ace164604250409'; // Your WeatherAPI key
+            const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${encodeURIComponent(city)}&aqi=yes`;
+
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('City not found');
+                const data = await response.json();
+
+                // Prepare data for the card
+                const weatherData = {
+                    city: data.location.name,
+                    temperature: data.current.temp_c,
+                    humidity: data.current.humidity,
+                    wind: data.current.wind_kph,
+                    feelsLike: data.current.feelslike_c,
+                    visibility: data.current.vis_km,
+                    icon: `<img src="https:${data.current.condition.icon}" alt="icon" style="height:48px;vertical-align:middle;">`
+                };
+
+                displaySearchResult(weatherData);
+            } catch (error) {
+                container.innerHTML = `<div style="color:white;text-align:center;padding:2rem;">Weather data not found for "${city}".</div>`;
+            }
+
+            document.getElementById('searchInput').value = '';
+        }
+
+        function displaySearchResult(data) {
+            const container = document.getElementById('weatherCards');
+            const gradients = [
+                'linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%)',
+                'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)',
+                'linear-gradient(135deg, #d299c2 0%, #fef9d7 100%)',
+                'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)',
+                'linear-gradient(135deg, #fdbb2d 0%, #22c1c3 100%)',
+                'linear-gradient(135deg, #e0c3fc 0%, #9bb5ff 100%)'
+            ];
+
+            const gradient = gradients[Math.floor(Math.random() * gradients.length)];
+
+            container.innerHTML = `
+        <div class="weather-card" style="background: ${gradient};">
+            <h2 class="city-name">${data.city}</h2>
+            <div class="weather-info">
+                <span class="temperature">${data.temperature}°C</span>
+                <span class="weather-icon">${data.icon}</span>
+            </div>
+            <div class="weather-details">
+                <div class="detail-item">Humidity: ${data.humidity}%</div>
+                <div class="detail-item">Wind: ${data.wind} km/h</div>
+                <div class="detail-item">Feels like: ${data.feelsLike}°C</div>
+                <div class="detail-item">Visibility: ${data.visibility} km</div>
+            </div>
+            <button class="view-more-btn" onclick="viewMore('${data.city}')">View More Details</button>
+        </div>
+    `;
+
+            addCardHoverEffects();
+        }
+
+        // View more details (opens Google search)
+        function viewMore(city) {
+            const searchQuery = `${city} weather report India current`;
+            const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`;
+            window.open(googleUrl, '_blank');
+        }
+
+        // Allow search on Enter key
+        document.getElementById('searchInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                searchWeather();
+            }
+        });
+
+        // Initialize particles when page loads
+        document.addEventListener('DOMContentLoaded', function () {
+            createParticles();
+        });
+
+        // Add some interactive effects
+        function addCardHoverEffects() {
+            document.querySelectorAll('.weather-card').forEach(card => {
+                card.addEventListener('mousemove', function (e) {
+                    const rect = this.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+
+                    const rotateX = (y - centerY) / 10;
+                    const rotateY = (centerX - x) / 10;
+
+                    this.style.transform = `translateY(-10px) scale(1.02) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+
+                card.addEventListener('mouseleave', function () {
+                    this.style.transform = 'translateY(0) scale(1) rotateX(0) rotateY(0)';
+                });
+            });
+        }
+
+        // Call on page load
+        addCardHoverEffects();
+    </script>
+
+    <footer
+        style="text-align:center; padding:1.5rem 0; font-family:'Pacifico', cursive; font-size:1.3rem; color:#ffeaa7; letter-spacing:2px;">
+        Designed by Khan
+    </footer>
+</body>
+
+</html>
